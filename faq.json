@@ -1,0 +1,90 @@
+[
+  {
+    "question": "What is machine learning?",
+    "answer": "Machine learning is a branch of artificial intelligence that enables computers to learn from data and improve their performance on tasks without being explicitly programmed. It uses statistical techniques to allow systems to identify patterns, make decisions, and predictions based on input data."
+  },
+  {
+    "question": "What is deep learning?",
+    "answer": "Deep learning is a subset of machine learning that uses artificial neural networks with many layers (hence 'deep') to model complex patterns in data. It powers modern AI applications like image recognition, natural language processing, and speech recognition by learning hierarchical representations of data."
+  },
+  {
+    "question": "What is artificial intelligence?",
+    "answer": "Artificial intelligence (AI) is the simulation of human intelligence processes by computer systems. It includes capabilities like learning, reasoning, problem-solving, perception, and language understanding. AI encompasses a broad range of techniques including machine learning, expert systems, and robotics."
+  },
+  {
+    "question": "What is cloud computing?",
+    "answer": "Cloud computing is the delivery of computing services — including servers, storage, databases, networking, software, and analytics — over the internet ('the cloud'). It offers flexible resources, faster innovation, and economies of scale, allowing users to pay only for the services they use."
+  },
+  {
+    "question": "What is Java?",
+    "answer": "Java is a high-level, object-oriented programming language designed to be platform-independent, following the 'write once, run anywhere' principle. It is widely used for building enterprise applications, Android apps, web backends, and large-scale distributed systems."
+  },
+  {
+    "question": "What is Python?",
+    "answer": "Python is a versatile, high-level programming language known for its simple and readable syntax. It is widely used in web development, data science, artificial intelligence, automation, and scripting. Python's rich ecosystem of libraries makes it a top choice for beginners and experts alike."
+  },
+  {
+    "question": "What is SQL?",
+    "answer": "SQL (Structured Query Language) is a standardized language used to communicate with and manage relational databases. It allows users to create, read, update, and delete data, as well as define database schemas and control access permissions."
+  },
+  {
+    "question": "What is PostgreSQL?",
+    "answer": "PostgreSQL is a powerful, open-source object-relational database management system known for its reliability, feature robustness, and standards compliance. It supports advanced data types, full-text search, JSON, and complex queries, making it a popular choice for modern applications."
+  },
+  {
+    "question": "What is semantic search?",
+    "answer": "Semantic search is a search technique that understands the intent and contextual meaning of a query rather than just matching keywords. It uses natural language processing and vector embeddings to find results that are conceptually related to the user's query, even if the exact words differ."
+  },
+  {
+    "question": "What is an API?",
+    "answer": "An API (Application Programming Interface) is a set of rules and protocols that allows different software applications to communicate with each other. It defines how requests should be made, what data formats to use, and what responses will be returned, enabling seamless integration between systems."
+  },
+  {
+    "question": "What is a neural network?",
+    "answer": "A neural network is a computational model inspired by the human brain, consisting of layers of interconnected nodes (neurons). Each connection has a weight that adjusts during training. Neural networks are the foundation of deep learning and are used for tasks like image classification, language modeling, and game playing."
+  },
+  {
+    "question": "What is natural language processing?",
+    "answer": "Natural Language Processing (NLP) is a field of AI that enables computers to understand, interpret, and generate human language. It powers applications like chatbots, translation services, sentiment analysis, and voice assistants by bridging the gap between human communication and machine understanding."
+  },
+  {
+    "question": "What is a REST API?",
+    "answer": "A REST (Representational State Transfer) API is a web service that follows REST architectural principles. It uses standard HTTP methods (GET, POST, PUT, DELETE) to perform operations on resources, represented in formats like JSON or XML. REST APIs are stateless and widely used for building scalable web services."
+  },
+  {
+    "question": "What is Docker?",
+    "answer": "Docker is an open-source platform that allows developers to package applications and their dependencies into lightweight, portable containers. Containers ensure that software runs consistently across different environments, simplifying deployment, scaling, and collaboration across development teams."
+  },
+  {
+    "question": "What is a vector database?",
+    "answer": "A vector database is a specialized database designed to store and query high-dimensional vector embeddings efficiently. It enables fast similarity searches, making it essential for applications like semantic search, recommendation systems, and AI-powered retrieval augmented generation (RAG) pipelines."
+  },
+  {
+    "question": "What is transfer learning?",
+    "answer": "Transfer learning is a machine learning technique where a model trained on one task is reused as the starting point for a model on a different but related task. It dramatically reduces training time and data requirements, and is widely used in NLP (e.g., fine-tuning BERT) and computer vision."
+  },
+  {
+    "question": "What is Git?",
+    "answer": "Git is a distributed version control system that tracks changes in source code during software development. It allows multiple developers to collaborate, manage branches, merge code, and revert to previous versions. GitHub, GitLab, and Bitbucket are popular platforms built on top of Git."
+  },
+  {
+    "question": "What is an embedding?",
+    "answer": "An embedding is a numerical vector representation of data (like text, images, or audio) in a high-dimensional space. Similar items are mapped to nearby vectors, allowing machine learning models to measure semantic similarity mathematically using distance metrics like cosine similarity."
+  },
+  {
+    "question": "What is cosine similarity?",
+    "answer": "Cosine similarity is a metric that measures the cosine of the angle between two vectors in a multi-dimensional space. A value of 1 means the vectors are identical in direction (highly similar), 0 means orthogonal (unrelated), and -1 means opposite. It is commonly used to compare text embeddings in semantic search."
+  },
+  {
+    "question": "What is a large language model?",
+    "answer": "A large language model (LLM) is a deep learning model trained on massive amounts of text data to understand and generate human-like language. Models like GPT-4, Claude, and Llama are LLMs capable of tasks like text generation, summarization, translation, question answering, and code generation."
+  },
+  {
+    "question": "What is overfitting in machine learning?",
+    "answer": "Overfitting occurs when a machine learning model learns the training data too well, including its noise and outliers, and performs poorly on unseen data. It indicates the model has memorized rather than generalized. Techniques like cross-validation, dropout, regularization, and more training data help prevent overfitting."
+  },
+  {
+    "question": "What is a data pipeline?",
+    "answer": "A data pipeline is a series of automated processes that collect, transform, and move data from one system to another. It typically includes steps like ingestion, cleaning, transformation, and loading (ETL or ELT). Data pipelines are essential for ensuring data quality and availability in analytics and machine learning workflows."
+  }
+]

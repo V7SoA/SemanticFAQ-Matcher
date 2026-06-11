@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Semantic FAQ Matcher</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+  <div class="bg-blob blob-3"></div>
+
+  <div class="page-wrapper">
+
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="logo">
+          <span class="logo-icon">
+            <!-- Simple SVG neural-network glyph -->
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="5"  cy="9"  r="3" fill="url(#g1)"/>
+              <circle cx="5"  cy="19" r="3" fill="url(#g1)"/>
+              <circle cx="14" cy="5"  r="3" fill="url(#g1)"/>
+              <circle cx="14" cy="14" r="3" fill="url(#g1)"/>
+              <circle cx="14" cy="23" r="3" fill="url(#g1)"/>
+              <circle cx="23" cy="9"  r="3" fill="url(#g1)"/>
+              <circle cx="23" cy="19" r="3" fill="url(#g1)"/>
+              <!-- edges -->
+              <line x1="7.5"  y1="10.2" x2="11.5" y2="6.2"   stroke="#a78bfa" stroke-width="1.2" stroke-opacity="0.7"/>
+              <line x1="7.5"  y1="8"    x2="11.5" y2="13.5"   stroke="#a78bfa" stroke-width="1.2" stroke-opacity="0.7"/>
+              <line x1="7.5"  y1="18"   x2="11.5" y2="13.5"   stroke="#a78bfa" stroke-width="1.2" stroke-opacity="0.7"/>
+              <line x1="7.5"  y1="20"   x2="11.5" y2="23"     stroke="#a78bfa" stroke-width="1.2" stroke-opacity="0.7"/>
+              <line x1="16.5" y1="6.2"  x2="20.5" y2="8"      stroke="#7c3aed" stroke-width="1.2" stroke-opacity="0.7"/>
+              <line x1="16.5" y1="14"   x2="20.5" y2="9"      stroke="#7c3aed" stroke-width="1.2" stroke-opacity="0.7"/>
+              <line x1="16.5" y1="14"   x2="20.5" y2="19"     stroke="#7c3aed" stroke-width="1.2" stroke-opacity="0.7"/>
+              <line x1="16.5" y1="22.5" x2="20.5" y2="19"     stroke="#7c3aed" stroke-width="1.2" stroke-opacity="0.7"/>
+              <defs>
+                <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#a78bfa"/>
+                  <stop offset="100%" stop-color="#7c3aed"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </span>
+          <span class="logo-text">SemanticFAQ</span>
+        </div>
+
+        <nav class="header-nav" aria-label="Primary">
+          <span class="nav-badge">v1.0</span>
+          <a href="https://github.com" class="nav-link" target="_blank" rel="noopener">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-heading">
+        <p class="hero-eyebrow">Powered by Sentence Transformers · Cosine Similarity</p>
+        <h1 id="hero-heading" class="hero-title">
+          Ask anything.<br />
+          <span class="hero-title-accent">Find it semantically.</span>
+        </h1>
+        <p class="hero-subtitle">
+          Not keyword matching — real meaning. Type a question in plain English
+          and the engine finds the closest FAQ using AI embeddings.
+        </p>
+      </section>
+
+      <section class="search-section" aria-label="Search">
+        <div class="search-card glass-card">
+
+          <!-- Signal-wave canvas — the signature animated element -->
+          <canvas id="waveCanvas" class="wave-canvas" aria-hidden="true" width="700" height="56"></canvas>
+
+          <div class="search-inner">
+            <label for="queryInput" class="sr-only">Enter your question</label>
+            <div class="input-wrapper">
+              <!-- Search icon -->
+              <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+
+              <input
+                id="queryInput"
+                type="text"
+                class="search-input"
+                placeholder="e.g. Tell me about neural networks…"
+                maxlength="500"
+                autocomplete="off"
+                spellcheck="false"
+              />
+
+              <button id="clearBtn" class="clear-btn" aria-label="Clear" title="Clear input" hidden>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+            </div>
+
+            <button id="searchBtn" class="search-btn" aria-label="Find best match">
+              <span class="btn-text">Find Match</span>
+              <!-- Spinner shown during loading -->
+              <span class="btn-spinner" hidden aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                  <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                </svg>
+              </span>
+            </button>
+          </div>
+
+          <!-- Sample queries -->
+          <div class="sample-queries" aria-label="Try a sample query">
+            <span class="sample-label">Try:</span>
+            <button class="sample-chip" data-query="How do computers learn from data?">How do computers learn from data?</button>
+            <button class="sample-chip" data-query="What are neural networks made of?">What are neural networks made of?</button>
+            <button class="sample-chip" data-query="Explain vector databases">Explain vector databases</button>
+            <button class="sample-chip" data-query="How does Git work?">How does Git work?</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="resultSection" class="result-section" aria-live="polite" aria-label="Match result" hidden>
+        <div class="result-card glass-card">
+
+          <!-- Card header row -->
+          <div class="result-header">
+            <div class="result-label-group">
+              <span class="result-eyebrow">Best Match Found</span>
+              <h2 id="matchedQuestion" class="result-question"></h2>
+            </div>
+            <!-- Similarity score badge -->
+            <div class="score-badge-wrap">
+              <div class="score-badge" id="scoreBadge" aria-label="Similarity score">
+                <span class="score-value" id="scoreValue">0%</span>
+                <span class="score-label">match</span>
+              </div>
+              <svg class="score-ring" id="scoreRing" viewBox="0 0 56 56" aria-hidden="true">
+                <circle class="score-ring-bg"   cx="28" cy="28" r="24" fill="none" stroke-width="4"/>
+                <circle class="score-ring-fill" id="scoreRingFill" cx="28" cy="28" r="24" fill="none" stroke-width="4"
+                  stroke-dasharray="150.8" stroke-dashoffset="150.8" transform="rotate(-90 28 28)"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Divider -->
+          <div class="result-divider" aria-hidden="true"></div>
+
+          <!-- Your query vs matched -->
+          <div class="result-meta-row">
+            <div class="result-meta-item">
+              <span class="meta-label">Your query</span>
+              <span class="meta-value" id="userQueryDisplay"></span>
+            </div>
+            <div class="result-meta-item">
+              <span class="meta-label">Raw score</span>
+              <span class="meta-value mono" id="rawScore"></span>
+            </div>
+          </div>
+
+          <!-- Answer -->
+          <div class="result-answer-block">
+            <h3 class="answer-heading">Answer</h3>
+            <p id="resultAnswer" class="result-answer"></p>
+          </div>
+
+          <!-- Confidence bar -->
+          <div class="confidence-bar-wrap" aria-label="Confidence">
+            <div class="confidence-labels">
+              <span>Semantic confidence</span>
+              <span id="confidenceLabel"></span>
+            </div>
+            <div class="confidence-bar-track">
+              <div class="confidence-bar-fill" id="confidenceBarFill" style="width:0%"></div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <section id="errorSection" class="error-section" aria-live="assertive" hidden>
+        <div class="error-card glass-card">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="16" r=".5" fill="currentColor"/>
+          </svg>
+          <p id="errorMessage" class="error-message"></p>
+          <button id="dismissError" class="dismiss-btn">Dismiss</button>
+        </div>
+      </section>
+
+      <section class="how-it-works" aria-labelledby="hiw-heading">
+        <h2 id="hiw-heading" class="section-heading">How it works</h2>
+        <div class="hiw-grid">
+
+          <article class="hiw-card glass-card">
+            <div class="hiw-step">01</div>
+            <h3 class="hiw-title">Embeddings</h3>
+            <p class="hiw-text">
+              Every FAQ question is converted into a 384-dimensional vector by
+              <strong>all-MiniLM-L6-v2</strong>. Words with similar meaning
+              cluster together in this high-dimensional space.
+            </p>
+          </article>
+
+          <article class="hiw-card glass-card">
+            <div class="hiw-step">02</div>
+            <h3 class="hiw-title">Cosine Similarity</h3>
+            <p class="hiw-text">
+              Your query is embedded the same way. The engine measures the
+              <em>cosine of the angle</em> between your vector and each FAQ
+              vector — 1.0 means identical, 0 means unrelated.
+            </p>
+          </article>
+
+          <article class="hiw-card glass-card">
+            <div class="hiw-step">03</div>
+            <h3 class="hiw-title">Why not keywords?</h3>
+            <p class="hiw-text">
+              "Tell me about neural networks" shares zero words with "What is
+              deep learning?" — yet they mean the same thing. Semantic search
+              captures <em>intent</em>, not vocabulary.
+            </p>
+          </article>
+
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        Built with <strong>Flask</strong> · <strong>Sentence Transformers</strong> ·
+        <strong>scikit-learn</strong> &nbsp;|&nbsp;
+        <span class="footer-dim">Model: all-MiniLM-L6-v2 · 384-dim embeddings</span>
+      </p>
+    </footer>
+
+  </div><!-- /.page-wrapper -->
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
