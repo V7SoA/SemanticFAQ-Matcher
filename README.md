@@ -1,82 +1,77 @@
 # Semantic FAQ Matcher
 
-A Flask application that matches a user's question to the closest FAQ using **Sentence Transformers embeddings** and **cosine similarity**.
+A Flask-based semantic search application that finds the FAQ closest in meaning to a user's question. It uses Sentence Transformers to create embeddings and cosine similarity to rank the FAQ questions.
 
-The FAQ question vectors are generated at startup with `all-MiniLM-L6-v2`. Incoming queries are embedded with the same model, compared against the stored FAQ vectors, and the highest-scoring FAQ is returned.
+## Live demo
+
+Deployment status: not deployed yet. A live URL will be added only after the hosted application has been tested.
 
 ## Features
 
-- Semantic rather than exact-keyword matching.
-- Local sentence embedding generation.
-- Cosine similarity scoring.
-- JSON request/response API.
-- Simple browser interface.
-- No external LLM API required for the core matching flow.
+- Semantic matching rather than exact keyword matching.
+- Local embeddings with `all-MiniLM-L6-v2`.
+- Cosine-similarity scoring.
+- JSON API with input validation.
+- Static browser interface served by Flask.
+- Health-check endpoint for deployment monitoring.
+- No paid LLM API required.
 
-## How it works
+## Architecture
 
 ```text
-Startup
-faq.json
-   |
-   v
-SentenceTransformer.encode(FAQ questions)
-   |
-   v
-FAQ embedding matrix (kept in memory)
-
-For each query
 Browser
-   |
-   v
-POST /match
-   |
-   v
-Validate query
-   |
-   v
-Encode query
-   |
-   v
-Cosine similarity against FAQ vectors
-   |
-   v
-Select highest-scoring FAQ
-   |
-   v
-Return matched question, answer, similarity
+  | GET /
+  | POST /match { "query": "..." }
+  v
+Flask API
+  | validate request
+  v
+Sentence Transformer
+  | encode query
+  v
+Cosine similarity against precomputed FAQ vectors
+  |
+  v
+Return closest FAQ + answer + similarity score
 ```
 
-## Technology
+FAQ embeddings are computed when the application starts and kept in memory. The similarity value is a ranking score, not a calibrated probability or guaranteed confidence percentage. The current version always returns the closest FAQ; it does not yet reject low-relevance matches.
+
+## Tech stack
 
 | Layer | Technology |
 |---|---|
-| Backend | Python, Flask |
+| API and web server | Python, Flask |
 | Embeddings | Sentence Transformers |
 | Model | `all-MiniLM-L6-v2` |
 | Similarity | scikit-learn |
 | Numerical operations | NumPy |
-| FAQ storage | JSON |
+| FAQ data | JSON |
 | Frontend | HTML, CSS, JavaScript |
+| Production server | Gunicorn |
 
 ## Run locally
+
+Requires Python 3.10 or newer.
 
 ```bash
 python -m venv .venv
 # Windows
-.venv\Scripts\activate
+.venv\\Scripts\\activate
 # macOS / Linux
 source .venv/bin/activate
 
-pip install flask sentence-transformers scikit-learn numpy
+pip install -r requirements.txt
 python app.py
 ```
 
-Open http://127.0.0.1:5000.
-
-The first run downloads the sentence-transformer model and may take longer than subsequent starts.
+Open `http://127.0.0.1:5000`. The first startup downloads the sentence-transformer model and may take longer than later starts.
 
 ## API
+
+### `GET /health`
+
+Returns application health and the number of loaded FAQ records.
 
 ### `POST /match`
 
@@ -88,7 +83,7 @@ Request:
 }
 ```
 
-Successful response:
+Response:
 
 ```json
 {
@@ -98,31 +93,34 @@ Successful response:
 }
 ```
 
-The numeric score is a similarity value, not a calibrated probability or guaranteed confidence percentage.
+Validation rejects missing/non-string, empty, and over-500-character queries with HTTP 400.
 
-Validation currently rejects missing, empty, and over-500-character queries. The current matching function always returns the highest-scoring FAQ; it does not apply a minimum relevance threshold or return a ranked top-k list.
+## Deploy
 
-## Authentication and security status
+The repository includes a `Procfile` for a Python host that supports build commands and web services:
 
-This is a single-purpose FAQ matching demo. The current source contains **no user authentication or authorization**. It does not create accounts, store passwords, issue sessions, or issue/validate JWTs.
+- Build command: `pip install -r requirements.txt`
+- Start command: `gunicorn app:app --bind 0.0.0.0:$PORT`
 
-Before deployment:
-- Turn off Flask debug mode.
-- Use a production WSGI server.
-- Add request rate limiting and structured logging.
-- Avoid returning internal exception details to clients.
-- Add a relevance threshold so unrelated queries can receive a safe “no confident match” response.
-- Restrict allowed origins if the frontend is hosted separately.
+The service downloads the embedding model during startup, so allow sufficient build/startup time and memory. Configure the host's health-check path as `/health`. No API key is required.
 
-## Potential improvements
+## Security and limitations
 
-1. Return top-k FAQ matches.
-2. Add a configurable similarity threshold.
-3. Add tests for empty, invalid, long, and unrelated queries.
-4. Cache or version the embedding index.
-5. Add an admin workflow to update FAQs and rebuild embeddings.
-6. Measure retrieval quality with a small evaluation dataset.
+- This is a public FAQ demo, not a multi-user application; it has no authentication or authorization.
+- It does not store user accounts or personal data.
+- The application does not expose internal exception details to API clients.
+- Add rate limiting before exposing it to significant public traffic.
+- Add a relevance threshold and a safe no-match response before treating results as authoritative.
+- Model loading is performed at process startup and requires outbound access to download the model on first run.
+
+## Roadmap
+
+1. Add a configurable relevance threshold and no-match response.
+2. Add top-k ranked results.
+3. Add automated tests for validation and retrieval behavior.
+4. Evaluate retrieval quality with a labelled query set.
+5. Add model/index caching and structured request metrics.
 
 ## Author
 
-Vishalakshi Amale
+**Vishalakshi Amale**
