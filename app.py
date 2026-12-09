@@ -1,83 +1,94 @@
-from flask import Flask, request, jsonify, render_template  
+import json
+import logging
+import os
+from pathlib import Path
+
+from flask import Flask, jsonify, request, send_from_directory
 from sentence_transformers import SentenceTransformer
 from sklearn.metrics.pairwise import cosine_similarity
-import numpy as np
-import json
-import os
+
+logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
+logger = logging.getLogger(__name__)
 
 app = Flask(__name__)
+BASE_DIR = Path(__file__).resolve().parent
+FAQ_PATH = Path(os.getenv("FAQ_PATH", BASE_DIR / "faq.json"))
+MODEL_NAME = os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
 
-def load_faqs(filepath: str = "faq.json") -> list[dict]:
-    
-    with open(filepath, "r", encoding="utf-8") as f:
-        faqs = json.load(f)
-    print(f"[INFO] Loaded {len(faqs)} FAQs from '{filepath}'")
+
+def load_faqs(filepath: Path = FAQ_PATH) -> list[dict]:
+    """Load and validate the FAQ records used by the matcher."""
+    with filepath.open("r", encoding="utf-8") as file:
+        faqs = json.load(file)
+
+    if not isinstance(faqs, list) or not faqs:
+        raise ValueError("faq.json must contain a non-empty JSON array.")
+
+    for index, item in enumerate(faqs):
+        if not isinstance(item, dict) or not item.get("question") or not item.get("answer"):
+            raise ValueError(f"FAQ item {index} must contain question and answer.")
+
+    logger.info("Loaded %s FAQs from %s", len(faqs), filepath)
     return faqs
 
 
-print("[INFO] Loading sentence transformer model (all-MiniLM-L6-v2)...")
-model = SentenceTransformer("all-MiniLM-L6-v2")
-
+logger.info("Loading sentence-transformer model: %s", MODEL_NAME)
+model = SentenceTransformer(MODEL_NAME)
 faqs = load_faqs()
-
 faq_questions = [item["question"] for item in faqs]
-
-print("[INFO] Computing embeddings for all FAQ questions...")
 faq_embeddings = model.encode(faq_questions, convert_to_numpy=True)
+logger.info("Prepared FAQ embeddings with shape %s", faq_embeddings.shape)
 
-print(f"[INFO] Embeddings shape: {faq_embeddings.shape}")  # e.g. (22, 384)
 
 def find_best_match(user_query: str) -> dict:
-    
+    """Return the closest FAQ and its cosine-similarity score."""
     query_embedding = model.encode([user_query], convert_to_numpy=True)
-    
-    similarities = cosine_similarity(query_embedding, faq_embeddings)
-    
-    best_index = int(np.argmax(similarities[0]))
-    best_score = float(similarities[0][best_index])
+    similarities = cosine_similarity(query_embedding, faq_embeddings)[0]
+    best_index = int(similarities.argmax())
+    best_score = float(similarities[best_index])
     best_faq = faqs[best_index]
 
-    print(f"[MATCH] Query: '{user_query}'")
-    print(f"[MATCH] Best FAQ: '{best_faq['question']}' | Score: {best_score:.4f}")
-
+    logger.info("FAQ match score: %.4f", best_score)
     return {
         "matched_question": best_faq["question"],
         "answer": best_faq["answer"],
-        "similarity": round(best_score, 4)
+        "similarity": round(best_score, 4),
     }
 
-@app.route("/", methods=["GET"])
+
+@app.get("/")
 def index():
-    """
-    Serves the frontend HTML page.
-    Flask looks for index.html inside the /templates directory.
-    """
-    return render_template("index.html")
+    """Serve the static frontend stored in the repository root."""
+    return send_from_directory(BASE_DIR, "index.html")
 
-@app.route("/match", methods=["POST"])
+
+@app.get("/health")
+def health():
+    return jsonify({"status": "ok", "faq_count": len(faqs)})
+
+
+@app.post("/match")
 def match():
-    
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or not isinstance(data.get("query"), str):
+        return jsonify({"error": "Request body must contain a string 'query' field."}), 400
+
+    user_query = data["query"].strip()
+    if not user_query:
+        return jsonify({"error": "Query cannot be empty."}), 400
+    if len(user_query) > 500:
+        return jsonify({"error": "Query is too long (max 500 characters)."}), 400
+
     try:
-        
-        data = request.get_json()
+        return jsonify(find_best_match(user_query)), 200
+    except Exception:
+        logger.exception("FAQ matching failed")
+        return jsonify({"error": "Unable to process the query right now."}), 500
 
-        if not data or "query" not in data:
-            return jsonify({"error": "Request body must contain a 'query' field."}), 400
-
-        user_query = data["query"].strip()
-
-        if not user_query:
-            return jsonify({"error": "Query cannot be empty."}), 400
-
-        if len(user_query) > 500:
-            return jsonify({"error": "Query is too long (max 500 characters)."}), 400
-
-        result = find_best_match(user_query)
-        return jsonify(result), 200
-
-    except Exception as e:
-        print(f"[ERROR] /match endpoint failed: {e}")
-        return jsonify({"error": f"Internal server error: {str(e)}"}), 500
 
 if __name__ == "__main__":
-    app.run(debug=True, host="0.0.0.0", port=5000)
+    app.run(
+        host="0.0.0.0",
+        port=int(os.getenv("PORT", "5000")),
+        debug=os.getenv("FLASK_DEBUG", "false").lower() == "true",
+    )
